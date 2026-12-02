@@ -1,0 +1,17 @@
+# private: keys, environments, models, data, results, face videos
+work/
+.env
+*.env
+clips_whisper/
+clips_normal/
+share/
+*.tgz
+*.zip
+*.mp4
+*.mov
+*.MP4
+*.wav
+# junk
+__pycache__/
+*.pyc
+.DS_Store

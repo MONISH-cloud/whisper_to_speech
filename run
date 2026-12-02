@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runs one of the scripts in w2n/ with the right Python and settings.
+#   ./run asr.py --manifest ... --backend mlx --out ...
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export W2N_HOME="${W2N_HOME:-$HERE/work}"   # envs, models, data, results, private .env
+export VIRTUAL_ENV="$W2N_HOME/env"
+export PYTORCH_ENABLE_MPS_FALLBACK=1
+export TOKENIZERS_PARALLELISM=false
+export PYTHONUNBUFFERED=1
+export HF_HUB_ENABLE_HF_TRANSFER=0
+# private keys (e.g. GROQ_API_KEY): work/.env  (never share the work/ folder)
+if [ -f "$W2N_HOME/.env" ]; then set -a; . "$W2N_HOME/.env"; set +a; fi
+# M5 on macOS 26.1: MLX's M5-only GPU kernels fail to compile ("Unable to load kernel ..._nax_...") -> use the M4 kernels
+case "$(sysctl -n machdep.cpu.brand_string 2>/dev/null)" in *M5*) export MLX_METAL_GPU_ARCH="${MLX_METAL_GPU_ARCH:-applegpu_g16s}";; esac
+if [ -z "$1" ]; then echo "usage: ./run <script.py> [args]   (scripts: $(ls "$HERE/w2n" | grep -v common | tr '\n' ' '))"; exit 1; fi
+script="$1"; shift
+exec "$VIRTUAL_ENV/bin/python" "$HERE/w2n/$script" "$@"
